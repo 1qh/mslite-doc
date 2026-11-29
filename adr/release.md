@@ -33,6 +33,7 @@ Owns where MuseScoreLite is built, the gates every build passes, and how it is s
 #### Signing and publishing
 - Sign with the owner's Developer ID Application certificate and notarize with the App Store Connect API key, both read from the owner's secrets folder, then staple the ticket. Why: a notarized, stapled app opens on any of the owner's Macs, offline included.
 - Publish each build as the only GitHub Release of `1qh/MuseScore`, named, tagged and filed (`MuseScoreLite-<hash>.dmg`) by the short hash of the upstream commit it is built on, delete every older release and its tag, and force-push the generated tree to the fork's `main`. Why: the app always tracks upstream's newest commit, so the hash is the whole version and 1 download is the only one needed.
+- Carry the installed app's sound picks into every pipeline copy: `pipeline-copy.sh` writes the installed app's `playback.mixer.rememberedTrackInputs` preference into the copy's own domain. Why: a copy under its own bundle identifier reads its own preferences, and with no picks a practice video renders silent while exiting 0.
 - Publish nothing when a patch fails to apply or a gate fails, and raise a notification naming the step. Why: an unattended release must never ship a half-patched app.
 
 ## NEVER
