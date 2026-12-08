@@ -1,70 +1,89 @@
 # Release
 
-Owns where MuseScoreLite is built, the gates every build passes, and how it is signed and published.
+Owns MuseScoreLite's build location, gates, signing and publishing.
 
 ## MUST
 #### Where it is built
-- Build at the head of upstream's current release branch, the `<major>.<minor>` branch of upstream's newest release tag, against the Qt version upstream's own macOS build names in `buildscripts/ci/macos/install_qt.sh`. Why: that branch is the shipped code plus untagged fixes, so each rebase is a few commits; upstream's QML compiler output for 1 Qt version does not compile against another.
-- Release whenever that branch head moves, checked once a day on the development Mac, and move to the next release branch when upstream tags its first release. Why: small, frequent rebases keep the patches applying and the app current.
-- Compile on the development Mac, or on the owner's second Mac with `release.sh` in build-only mode, for Apple Silicon only. Why: the compile is the heavy step, and no hosted builder costs anything.
-- Sign, notarize, package and publish on the development Mac only, fetching the built app from the compile Mac. Why: the signing identity and API key stay on 1 Mac.
-- Rebuild from a fresh clone only when a patch differs from the copy the build tree carries, and otherwise compile incrementally. Why: a full compile costs most of an hour; a changed patch is what makes the tree stale.
-- Name every module option the lean build changes or keeps, and each option derived from it such as its QML, ON or OFF, on every build. Why: CMake keeps a cached value, so dropping an option leaves its last setting in force.
-- Point the built app's library search at the packaging Mac's own Qt and dependencies, then re-sign it, before any check runs it. Why: the compile Mac's paths are baked in, and an edited binary's signature is invalid.
+- Build upstream's current release branch head using upstream's macOS Qt version from `buildscripts/ci/macos/install_qt.sh`. Why: branch includes shipped code and untagged fixes; QML compiler output requires matching Qt.
+- Select `<major>.<minor>` branch from upstream's newest release tag. Why: rebasing spans few commits.
+- Check branch head daily on development Mac; release each move; switch branches when upstream tags next branch's first release. Why: frequent small rebases keep patches applying and app current.
+- Compile Apple Silicon only on development Mac or owner's second Mac using `release.sh` build-only mode. Why: compile dominates work; no hosted builder costs anything.
+- Fetch compiled app to development Mac; sign, notarize, package and publish there only. Why: signing identity and API key stay on 1 Mac.
+- Clone afresh only when patches differ from build tree's copies; otherwise compile incrementally. Why: full compile costs most of an hour; changed patches make tree stale.
+- Set every changed or retained lean module option and derived option, including QML, explicitly ON or OFF each build. Why: CMake retains cached values when options disappear.
+- Point app library search to packaging Mac's Qt and dependencies; re-sign before checks. Why: compile paths are baked in; edited binaries have invalid signatures.
 
 #### Gates, before and after packaging
-- Launch the app on a score and refuse it when its log reports the main window failed to load, and when another copy is running. Why: a missing QML module leaves a windowless app; a running copy takes the score.
-- Refuse, before the compile, a relative QML import of a folder no CMake list compiles in. Why: QML resolves imports only at launch, so the import builds cleanly and opens no window.
-- Watch the app's sockets for 45 seconds and refuse any internet socket, and refuse a watch that sampled fewer than once every 2 seconds. Why: the app is offline by design, and a loaded machine samples too rarely to see a short request.
-- Export PDF, measure positions, MIDI, MusicXML and a MuseScore file, and refuse any missing or empty. Why: a switched-off module fails only when the pipeline asks for its format.
-- Refuse, in every gate, an app that ignores its quit for 10 seconds. Why: only a modal dialog holds a quit, and the reading app opens none.
-- Launch on an empty data folder, through `tools/fresh-launch.sh`, and refuse any window beside the score or an ignored quit. Why: a first launch opens straight onto the score.
-- Refuse, before the compile, an assignment to the implicit size of a Column, Row, Grid or Flow, and on the compile Mac any unit-test failure of the patched modules that the untouched upstream base does not share. Why: QML refuses the first only at launch, and a test that no release runs proves nothing.
-- Drive every floating panel before a release: the drive refuses an empty band beside a panel's content and any window reaching past the screen's visible area, and every capture is read for a scroll bar or a clipped row. Why: a capture of 1 window cannot show where it sits, and accessibility cannot see QML scroll bars.
-- Refuse, in every drive, any QML `TypeError`, `ReferenceError` or failed assignment in the app's log. Why: a binding naming something absent leaves its control dead while the window looks whole, and these lines are its only trace.
-- Click a page in the floating Navigator and refuse the run unless the score view moves, against a 2nd capture taken with no click. Why: a Navigator painted at the wrong scale still draws, while its clicks land on the wrong page.
-- Run every gate again on the packaged app. Why: packaging removes Qt parts and can break what ran before it.
-- Run every app check on the owner's second Mac over ssh when `MSCORE_CHECK_HOST` names it, against the packaged app only, from that Mac's clone of `mslite` at the releasing commit, and refuse a clone at any other commit. Why: the checks drive menus and keys, which macOS gives only to the frontmost app, so on the releasing Mac they take the owner's screen; the unpackaged app loads Qt from this Mac's own folders and cannot start elsewhere.
+- Enforce gates below before packaging and again on packaged app. Why: packaging removes Qt parts and can break working builds.
+
+| Gate | Requirement | Reason |
+| --- | --- | --- |
+| Window | Launch score; refuse main-window load failure in log or another running copy | Missing QML leaves windowless app; running copy takes score |
+| QML imports | Refuse relative folder imports absent from CMake lists before compile | Imports resolve only at launch; build passes without window |
+| Network | Watch sockets 45 seconds; refuse internet sockets or sampling fewer than once every 2 seconds | Loaded machines miss short requests; app stays offline |
+| Export | Require nonempty PDF, measure positions, MIDI, MusicXML and MuseScore file | Disabled formats fail only when pipeline requests them |
+| Quit | Refuse quit ignored for 10 seconds in every gate | Only modal dialogs hold quit; reading app opens none |
+| Fresh launch | Use empty data folder through `tools/fresh-launch.sh`; refuse extra windows or ignored quit | First launch opens straight onto score |
+| Implicit size | Refuse assignments to Column, Row, Grid or Flow implicit size before compile | QML refuses them only at launch |
+| Unit tests | On compile Mac, refuse patched-module failures absent from untouched upstream base | Tests without release execution prove nothing |
+| Floating panels | Drive every panel; refuse empty content bands and windows beyond visible screen; read every capture for scroll bars or clipped rows | Single-window captures omit position; accessibility misses QML scroll bars |
+| QML logs | Refuse `TypeError`, `ReferenceError` or failed assignments in every drive | Absent binding targets leave dead controls in whole-looking windows; logs provide only trace |
+| Navigator | Click floating Navigator page; require score-view movement against 2nd capture with no click | Wrong scale paints correctly but sends clicks to wrong pages |
+
+- Run every app check over ssh on owner's second Mac when `MSCORE_CHECK_HOST` names it, using packaged app only. Why: frontmost-only menus and keys take owner's screen; unpackaged app needs local Qt folders.
+- Require second Mac's `mslite` clone at releasing commit; refuse any other commit. Why: checks must match release.
 
 #### Codex lanes on the build tree
-- Inline these hazards into every lane brief that edits `mscore-release`, since a lane reads no doc outside its prompt: the tree builds with C++17 rules for the test targets (no `contains` on maps or sets, use `find`); a test mock may override only a virtual method; a QML Column, Row, Grid or Flow computes its own implicit size, so never assign it; every new QML import names a folder a CMake list compiles; a lane never builds, runs, tests or commits. Why: each hazard cost a full compile round when a lane met it unbriefed.
-- Give a lane that changes shared dock code (`src/framework/dockwindow`) the whole tree alone, and drive every floating panel after it. Why: every panel's window passes through it, so a fix aimed at one panel changes all 9.
+- Inline hazards below into every lane brief editing `mscore-release`. Why: lanes read only prompts; each omitted hazard costs a full compile round.
+
+| Hazard | Required instruction |
+| --- | --- |
+| Test targets | Use C++17; use `find`, never map/set `contains` |
+| Test mocks | Override virtual methods only |
+| QML positioners | Let Column, Row, Grid and Flow compute implicit size; never assign it |
+| QML imports | Name folders compiled by CMake lists |
+| Lane execution | Never build, run, test or commit |
+
+- Give shared dock changes in `src/framework/dockwindow` whole tree exclusively; drive every floating panel afterward. Why: all 9 panel windows traverse shared code; fixes affect all.
 
 #### Signing and publishing
-- Sign with the owner's Developer ID Application certificate and notarize with the App Store Connect API key, both read from the owner's secrets folder, then staple the ticket. Why: a notarized, stapled app opens on any of the owner's Macs, offline included.
-- Publish each build as the only GitHub Release of `1qh/MuseScore`, named, tagged and filed (`MuseScoreLite-<hash>.dmg`) by the short hash of the upstream commit it is built on, delete every older release and its tag, and force-push the generated tree to the fork's `main`. Why: the app always tracks upstream's newest commit, so the hash is the whole version and 1 download is the only one needed.
-- Carry the installed app's sound picks into every pipeline copy: `pipeline-copy.sh` writes the installed app's `playback.mixer.rememberedTrackInputs` preference into the copy's own domain. Why: a copy under its own bundle identifier reads its own preferences, and with no picks a practice video renders silent while exiting 0.
-- Publish nothing when a patch fails to apply or a gate fails, and raise a notification naming the step. Why: an unattended release must never ship a half-patched app.
+- Read owner's Developer ID Application certificate and App Store Connect API key from owner's secrets folder; sign, notarize, then staple ticket. Why: notarized, stapled app opens on all owner's Macs offline.
+- Publish only GitHub Release of `1qh/MuseScore`; name, tag and file it by upstream commit's short hash (`MuseScoreLite-<hash>.dmg`). Why: newest upstream commit defines whole version; only 1 download is needed.
+- Delete every older release and tag; force-push generated tree to fork's `main`. Why: fork tracks newest upstream commit.
+- Copy installed sound picks into each pipeline domain through `pipeline-copy.sh`, which writes `playback.mixer.rememberedTrackInputs`. Why: bundle identifiers isolate preferences; missing picks yield silent practice video despite exit 0.
+- Publish nothing on patch or gate failure; notify with failing step. Why: unattended releases must never ship half-patched apps.
 
 ## NEVER
-- Never run servers for the sheet pipeline from the installed app. Cost: macOS sends a file or Launchpad open to any running app with the same bundle identifier, so a server takes it and the owner gets a Dock icon with no window.
-- Never base the fork on upstream's `main`. Cost: it is the next version, thousands of commits away, and refactors daily under the patches.
-- Never run the pipeline or any check from the app inside the build tree. Cost: the next release deletes that tree, and the app with it, under a running build.
-- Never store a signing certificate or API key in the fork, in `mslite`, or in a hosted builder. Cost: the fork is public, and every credential stays on 1 Mac.
-- Never commit on the fork under any identity but the owner's own git identity. Cost: a made-up name is a real GitHub user, credited with the owner's work.
-- Never judge Gatekeeper before notarizing. Cost: macOS rejects every not-yet-notarized app, so packaging always fails.
+- Never run sheet pipeline servers from installed app. Cost: macOS file/Launchpad opens reach same-identifier server, leaving owner a windowless Dock icon.
+- Never base fork on upstream's `main`. Cost: next version lies thousands of commits away and refactors daily beneath patches.
+- Never run pipeline or checks from build-tree app. Cost: next release deletes tree and app during running build.
+- Never store signing certificate or API key in fork, `mslite` or hosted builder. Cost: fork is public; credentials stay on 1 Mac.
+- Never commit on fork except under owner's git identity. Cost: invented names identify real GitHub users credited with owner's work.
+- Never judge Gatekeeper before notarizing. Cost: macOS rejects unnotarized apps, always failing packaging.
 
 ## Pitfall
-- The packager's ERR trap ends the script on any failing command outside a condition, so a retry loop testing `$?` after `hdiutil detach` never retries; a busy disk image, as Spotlight leaves a fresh mount, failed the release at its first try. The detach sits in the `if` condition.
-- `cp` on APFS clones a file and keeps its old modification time, so a source restored from a copy looks older than the object built from the planted line and ninja keeps the planted binary; `plant.sh` touches the restored file.
-- Every built or staged app carries the release's own bundle identifier, and macOS opens a double-clicked score in any registered copy, an old staged build included; `release.sh` takes its build-tree copies out of Launch Services, and a staged copy is made under the test identifier only.
-- A copy of a quarantined app is signed ad hoc and Gatekeeper refuses to open it, so `pipeline-copy.sh` drops the inherited quarantine.
-- A 2nd quit request sent while the 1st is still closing a score raises the save dialog by itself, so a probe that quits with Command-Q and then at once with `terminate` reports a changed score that the owner never sees; quit once, the owner's way, wait for the exit, and only then fall back.
-- A score that saves a sound absent from the installed soundfonts opens with the engine applying something else, and the app must not count that as an edit; the metronome probe's saved missing sound is the control that refuses a build asking to save on close.
-- Deleting a model's items inside its reset, or before a list property announces its change, leaves the delegates still holding them reading null; every binding on them logs a TypeError, so items are handed to `deleteLater`.
-- Moving a QML block out of the component that defined an id leaves its references resolving to whatever the new scope names that id; in the notation page, `notationView` is already the score's paint view.
-- A cursor intersected with content that is not laid out yet is empty, and a refit that re-applies the empty result keeps it empty; keep the source rectangle and intersect it again on every refit.
-- A private TMPDIR exported to a whole script also reaches osascript, which then loses the app's menu bar; give it to the app's own launch only.
-- System Events exposes a menu bar only for the frontmost app, and an app loses its menu bar to accessibility after a floating panel opens until it is brought forward again; bring it forward before every menu click.
-- AppKit redraws the application menu with the app's own name when the app becomes active, without changing the menu item's title, so a title equal to the target is set again through an empty one.
-- A notation view's matrix is in GUI-scaled units, and its base paint multiplies the GUI scaling (2 on a Retina screen) back in; a view that paints with its own matrix and leaves that factor out draws at half size in a window sized correctly, which reads as a window that never shrank. Print the requested, item, window and painted sizes before changing any sizing code.
-- The link to the compile Mac is slow, so the app comes back by `rsync`, which sends only changed files after the first copy.
-- MuseScore hands a file to an already-running copy of itself and exits, so a check launching beside a running copy reads that copy's old log; the window check refuses when a copy runs.
-- `install_name_tool` invalidates the code signature, and macOS then kills the app at launch with no log.
-- A killed MuseScore marks its session unclean, and the next launch becomes a crash recovery that asks to restore the session and ignores the score passed in; every check and test quits the app through `quit-app.sh`, never `kill`.
-- A shell reads its script as it runs, so updating `mslite` on the compile Mac while `release.sh` runs there can splice the running build; update only between builds.
-- MuseScore's derived CMake options (such as a module's QML) keep their first cached value, so `release.sh` refuses a build with a module on and its QML off.
+| Mechanism | Required action |
+| --- | --- |
+| Packager ERR trap exits on failing commands outside conditions; `$?` retry after `hdiutil detach` cannot retry; Spotlight leaves fresh mounts busy | Put detach in `if` condition so first failure retries |
+| APFS `cp` clones preserve modification time; restored source looks older than planted object; ninja retains planted binary | Touch restored source through `plant.sh` |
+| Built/staged apps carry release identifier; macOS routes double-clicked scores to any registered copy, including old staged builds | Deregister build-tree copies through `release.sh`; stage only under test identifier |
+| Quarantined copies get ad hoc signatures; Gatekeeper refuses them | Drop inherited quarantine through `pipeline-copy.sh` |
+| 2nd quit while 1st closes score raises save dialog; Command-Q immediately followed by `terminate` falsely reports changed score | Quit once like owner; wait for exit before fallback |
+| Engine applies replacement for score-saved sound absent from installed soundfonts; opening must not count as edit | Use metronome probe's saved missing sound to refuse save-on-close builds |
+| Deleting model items inside reset or before list-property change announcement leaves delegates reading null and logging TypeError per binding | Hand items to `deleteLater` |
+| Moved QML blocks resolve old ids in new scope; notation page's `notationView` already names score paint view | Check scope when moving blocks |
+| Intersection before content layout yields empty cursor; refitting empty result stays empty | Retain source rectangle; intersect again on each refit |
+| Script-wide private TMPDIR reaches osascript, hiding app menu bar | Set TMPDIR only on app launch |
+| System Events exposes frontmost menu bar only; floating panels hide app bar from accessibility until app returns frontmost | Bring app forward before every menu click |
+| AppKit activation redraws application menu with app name without changing menu-item title | Set target title through empty title even when already equal |
+| Notation matrix uses GUI-scaled units; base paint multiplies scaling back in (2 on Retina); omitted factor halves painting in correctly sized window | Print requested, item, window and painted sizes before sizing edits; half-size painting resembles window refusing shrink |
+| Compile Mac link is slow | Return app through `rsync`; only changed files transfer after first copy |
+| MuseScore hands file to running copy and exits; concurrent check reads old copy's log | Refuse running copies in window check |
+| `install_name_tool` invalidates signature; macOS kills app at launch without log | Re-sign before launch |
+| Killed MuseScore marks session unclean; recovery asks restore and ignores supplied score | Quit every check/test through `quit-app.sh`, never `kill` |
+| Shell reads running script incrementally; updating compile Mac's `mslite` during `release.sh` splices build | Update only between builds |
+| Derived CMake options, including module QML, retain first cached value | Refuse module-on/QML-off builds through `release.sh` |
 
 ## Pairs with
-- `runbook/release.md` — the commands.
-- `lean-build.md` — what the gates protect.
+- Read `runbook/release.md` for commands.
+- Read `lean-build.md` for decisions protected by gates.

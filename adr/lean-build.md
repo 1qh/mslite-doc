@@ -1,68 +1,113 @@
 # Lean build
 
-Owns what MuseScoreLite leaves out, keeps and hides: playback with the piano highlight, the sheet pipeline's converter, and nothing else.
+Owns MuseScoreLite's omissions, retained features and hidden surfaces: playback with piano highlight, sheet pipeline converter, nothing else.
 
 ## MUST
 #### Switched off through upstream's module options
-- Switch off updates, network, cloud, learning, tours, braille, the Muse Sounds store and engine, test automation, VST and audio plugin hosts, the Finder Quick Look extension, translations, and the Guitar Pro, MEI, MNX, BB, BWW, Capella, OVE, MuseData, TablEdit and lyrics import or export modules. Why: none serves playback, the pipeline or the practice video.
-- Keep MusicXML, PDF and MIDI import and export, measure positions, notation, playback, the converter and extensions. Why: the pipeline imports MusicXML, renders PDF and positions, runs extensions, and exports MIDI for its chord-playback check.
-- Keep the video and audio export modules, and export the owner's practice video through `--view-mode practice`: 3840 by 2160 at 30 frames a second in HEVC through VideoToolbox with AAC, the piano keyboard painted by its own view and lit by the playback layers, the line holding the playback position above the next line in playback order, painted by the notation painter in the High-contrast Black look with the score inverted, the app's own playback cursor, 1 bar of count-in, the metronome through the whole song, and the last frame held 2 seconds. Why: every element is the app's own, so the video looks and sounds exactly like playing along in the app, with no second drawing of anything.
-- Encode through the ffmpeg the Mac has installed by Homebrew, which upstream's encoder finds in `/opt/homebrew/lib` and resolves by version; bundle none. Why: the encoder is upstream's own and loads ffmpeg at run time, and a bundled copy would only add size to every other use of the app.
-- Remove every QML import, registration and page of a module in the same change that switches it off. Why: QML resolves imports only at launch, so a switched-off module still imported builds cleanly and opens no window.
+- Disable modules listed below through upstream options. Why: none serves playback, pipeline or practice video.
+- Keep modules listed below. Why: pipeline imports MusicXML, renders PDF and positions, runs extensions, exports MIDI for chord-playback check.
+
+| State | Modules |
+| --- | --- |
+| Off | Updates, network, cloud, learning, tours, braille, Muse Sounds store and engine, test automation, VST and audio plugin hosts |
+| Off | Finder Quick Look extension, translations |
+| Off | Guitar Pro, MEI, MNX, BB, BWW, Capella, OVE, MuseData, TablEdit and lyrics import or export |
+| On | MusicXML, PDF and MIDI import and export, measure positions, notation, playback, converter, extensions |
+| On | Video and audio export |
+
+- Export owner's practice video through `--view-mode practice` with settings below. Why: app elements reproduce playing along, with identical look and sound and no duplicate drawing.
+
+| Element | Setting |
+| --- | --- |
+| Video | 3840 by 2160, 30 frames per second, HEVC through VideoToolbox, AAC |
+| Keyboard | Own view; playback layers light keys |
+| Sheet | Line holding playback position above next line in playback order; notation painter; High-contrast Black look; inverted score |
+| Cursor | App's own playback cursor |
+| Timing | 1 bar count-in; metronome throughout song; last frame held 2 seconds |
+
+- Encode through upstream encoder using Homebrew ffmpeg in `/opt/homebrew/lib`, resolved by version at run time; bundle none. Why: bundling only enlarges every other app use.
+- Remove disabled modules' QML imports, registrations and pages in the disabling change. Why: launch-only import resolution lets builds pass while no window opens.
 
 #### Hidden or removed surfaces
-- Carry no home page and no page tabs: every start, and closing the last score, lands on the score page, and the app reopens the last score on launch. Why: the File menu's New, Open and Open Recent cover the home page.
-- Carry no cloud save, online publishing, plugins, diagnostics, update check or online help in the menus; Help keeps About and the factory reset. Why: the factory reset recovers a broken settings file.
-- Save to the computer without asking where. Why: the cloud choice is the only other answer.
-- Carry no surface that reaches the internet, removed rather than disabled: no "Get more sounds" or "Get more effects" link in the mixer, no online, cloud, publishing, sharing, help, handbook, accessibility-statement or file-conversion action registered at all (so none appears in shortcuts either), no links in the About dialog, and no language-download, welcome-screen or update-check section in preferences. Why: the app is offline by design, and a dead control is still clutter.
-- List every installed SoundFont's presets in 1 flat menu, under a large bold header per font fitted to its text, with no automatic choice row. Why: 1 click sets a sound.
-- Carry no online sounds, cloud save or open, publishing, upload, file-to-score conversion, welcome dialog, first-launch setup or update prompt in the code, and no video, MIDI mapping or braille preference page. Why: each serves only the internet or a feature the app does not carry.
-- Open with no welcome dialog, tours or account prompt. Why: the owner opens a score and plays it.
+- Land every start and last-score close on score page; reopen last score on launch; omit home page and page tabs. Why: File menu's New, Open and Open Recent cover home functions.
+- Keep only About and factory reset in Help; omit cloud save, online publishing, plugins, diagnostics, update check and online help from menus. Why: factory reset recovers broken settings.
+- Save locally without asking where. Why: cloud is the only other choice.
+- Remove every internet surface and action listed below, including shortcut registrations. Why: offline design excludes internet access; dead controls clutter.
+
+| Surface | Remove |
+| --- | --- |
+| Mixer | "Get more sounds", "Get more effects" links |
+| Actions | Online, cloud, publishing, sharing, help, handbook, accessibility-statement, file-conversion |
+| About | Links |
+| Preferences | Language-download, welcome-screen, update-check sections; video, MIDI mapping, braille pages |
+| Code | Online sounds, cloud save/open, publishing, upload, file-to-score conversion, welcome dialog, first-launch setup, update prompt |
+
+- List installed SoundFonts' presets in 1 flat menu, with large bold, text-fitted headers per font and no automatic choice row. Why: 1 click sets sound.
+- Open without welcome dialog, tours or account prompt. Why: owner opens scores and plays.
 
 #### Offline
-- Refuse every non-local request in the app's network manager, send every non-local QML request to an empty local answer, and open no web link. Why: hidden modules still call out at launch; refusing at the source stops every caller at once.
+- Refuse non-local requests in network manager; answer non-local QML requests locally with empty content; open no web links. Why: hidden modules call out at launch; source refusal stops every caller.
 
 #### Look and name
-- Open in the High-contrast Black theme with accent `#5E5E5E`, text and icons `#FFFFFF` and border `#212121`, not following the system theme, with score colours inverted. Why: the owner's own preference, applied on first launch.
-- Open the score page as the sheet alone: every toolbar, the palettes, instruments and properties panels, and the status bar start hidden and come back from the View menu. Why: the whole screen reads the sheet.
-- Show the piano keyboard panel when the score starts playing, docked alone at the top, the whole keyboard fitted to the window's width and the panel to the keyboard's height, and hide it when playback stops only if playback opened it. Why: the keys matter while sound plays, and a keyboard the owner opened stays where they want it.
-- Light every lit key in a layer colour and never in the theme's grey: a key of a selected note in its staff's colour, the owner's own notes in theirs whether or not the score plays. Why: grey says nothing about which part a key belongs to.
-- Light each sounding key in the colour of the highest layer playing it: the owner's live notes first, then staff 1, staff 2 and every later staff in order, then the chord track. Why: the owner sees at a glance which part plays which key, and their own playing above all.
-- Take the layer colours, in order, from Okabe–Ito and Kelly's contrast palettes, keeping only colours of relative luminance 0.2 or more and high saturation, ordered so that no 2 neighbours share a hue family. Why: a lit key must read on a black key and on a white one, and neighbouring layers must never look alike.
-- Draw the app under a merged, untitled title bar through Qt's expanded client area, with the window's automatic safe-area padding removed. Why: the title strip only repeated the score's name.
-- Title the bold application menu at the left of the macOS menu bar with the open score's file name, without its extension, and with the app's name when no score is open. Why: the untitled window still says which score is open, where the eye lands.
-- Use the system font for the interface, which upstream already does on macOS. Why: the owner wants no other interface font.
-- Name the app MuseScoreLite with the bundle identifier `org.musescore.MuseScoreLite`, and keep its settings and saved layout under that bundle identifier, so every copy with its own identifier keeps its own. Why: the official MuseScore, the pipeline's copy and a test copy never read or write each other's settings.
-- Fill the screen's visible area when the window first opens, and keep a standard Window menu holding Fill, the tiling entries and Full Screen. Why: the owner fills the screen most, and the menu makes fn+Ctrl+F work.
-- Show no score tab strip, and hide invisible elements and layout marks once per opened score. Why: the sheet reads as it prints.
-- Open every toggleable panel and toolbar but the piano keyboard floating, sized to its own content and kept inside the screen's visible area. Why: the sheet keeps the whole window, a panel shows only while it is wanted, and a panel that grows past the screen's edge hides its own content.
-- Give the mixer only the sound picker, the volume fader and the mute and solo toggles per track, with no audio effects, aux sends or pan. Why: the owner picks a sound and sets a level, nothing more.
-- Default the piano keyboard to 61 keys. Why: the owner's keyboard range, and wider keys at the same width.
-- Run every command-line mode with no Dock icon. Why: the pipeline launches many converter processes.
+- Apply first-launch appearance below without following system theme. Why: owner prefers these defaults.
+
+| Element | Default |
+| --- | --- |
+| Theme | High-contrast Black |
+| Accent | `#5E5E5E` |
+| Text and icons | `#FFFFFF` |
+| Border | `#212121` |
+| Score | Inverted colours |
+
+- Start score page with sheet alone; hide all toolbars, palettes, instruments, properties panels and status bar; restore through View menu. Why: whole screen reads sheet.
+
+#### Keyboard layers
+- Show piano keyboard alone docked atop playback; fit keys to window width and panel to keyboard height; hide on stop only if playback opened it. Why: keys matter during sound; manually opened keyboard stays put.
+- Light selected notes in staff colours and owner's notes in their colour, whether playback runs or stops; never use theme grey. Why: grey identifies no part.
+- Prioritize sounding-key colours by highest playing layer: owner's live notes, staff 1, staff 2, later staves in order, chord track. Why: owner sees each part's keys and their own playing above all.
+- Derive ordered layer colours from Okabe–Ito and Kelly's contrast palettes, retaining high saturation and relative luminance ≥0.2; separate neighbouring hue families. Why: keys read on black and white; neighbouring layers stay distinct.
+
+#### Window and interface
+- Merge untitled title bar through Qt expanded client area; remove automatic safe-area padding. Why: title strip repeats score name.
+- Title bold left macOS application menu with open score's file name minus extension, or app name without score. Why: untitled window identifies score where eye lands.
+- Use system interface font, as upstream does on macOS. Why: owner wants no other font.
+- Name app MuseScoreLite with bundle identifier `org.musescore.MuseScoreLite`; store settings and layout per identifier, including copies. Why: official MuseScore, pipeline copy and test copy must not share settings.
+- Fill visible screen on first window open; retain standard Window menu with Fill, tiling entries and Full Screen. Why: owner mostly fills screen; menu enables fn+Ctrl+F.
+- Omit score tab strip; hide invisible elements and layout marks once per opened score. Why: sheet reads as printed.
+- Float every toggleable panel and toolbar except piano keyboard; fit content and constrain to visible screen. Why: sheet keeps window; temporary panels expose all content without growing offscreen.
+- Limit mixer tracks to sound picker, volume fader, mute and solo; omit audio effects, aux sends and pan. Why: owner only picks sounds and levels.
+- Default piano keyboard to 61 keys. Why: owner's keyboard range gives wider keys at same width.
+- Run every command-line mode without Dock icon. Why: pipeline launches many converters.
 
 #### Data
-- Keep every piece of the app's data and the user's default folders directly in `~/mslite`, apart from any other MuseScore. Why: a shared folder let another MuseScore's saved layout override these defaults.
-- Make a reset remove only the app's own named files there (logs, layout, session, recent files, caches, extensions) and never anything else. Why: the same folder holds the user's soundfonts and scores.
+- Keep all app data and default user folders directly in `~/mslite`, separate from other MuseScore copies. Why: shared folders let another MuseScore's saved layout override defaults.
+- Reset only named app files: logs, layout, session, recent files, caches, extensions; leave everything else. Why: same folder holds user soundfonts and scores.
 
 #### Bundled resources
-- Sound live input, a MIDI keyboard or a clicked key, while the score plays, on the playback timeline, and default the audio buffer to 128 samples with no larger reserve during playback. Why: the owner plays along, and upstream mutes live notes during playback and buffers about 20 ms ahead.
-- Play every track, the metronome included, only on the sound the owner picks from an installed soundfont, and leave a track with no pick silent. Why: the owner tries several soundfonts, so no default may choose for them.
-- Remember the owner's last pick per staff position (staff 1, staff 2, and so on, whatever the instrument), and per the metronome and the chord track in a slot each, in `~/mslite`, and give it to every track whose score saves no pick, every new score included. Why: the owner sets a song's sounds once and every later song opens playing them.
-- Let a pick a score saves win over the remembered one for that score, and leave a track whose position has no remembered pick silent. Why: every sound stays one the owner chose, and nothing is guessed.
-- Treat what the audio engine applies while a score's tracks are added (a remembered pick, a saved sound absent from the installed soundfonts, output and aux settings) as no edit of the score, so opening a score never asks the owner to save it on close. Why: the remembered sound applies to every score, so a save prompt would follow every song.
-- Reach the silent state through a silent synthesizer, never through a failed lookup. Why: a track with no pick keeps its mixer row and logs no error or assert.
-- Carry no default sound at all: a pick the installed soundfonts lack goes straight to the silent synthesizer, with no fallback lookup of any other sound. Why: a default would choose for the owner, and one that is not bundled only adds a failed lookup and an error line.
-- Bundle no soundfont, no translations, plugins folder, test-automation scripts, alternate text fonts, braille tables, score templates, wallpapers or built-in extensions, and strip debug symbols. Why: the owner adds their own soundfont, and the rest serves nothing kept.
-- Keep the Leland, Leland Text, Edwin, FreeSerif, FreeSans, tablature and figured-bass fonts. Why: scores print with them.
+- Sound live MIDI keyboard input and clicked keys on playback timeline during playback; default buffer to 128 samples without larger playback reserve. Why: owner plays along; upstream mutes live playback input and buffers about 20 ms ahead.
+- Play all tracks, including metronome, only through owner-picked installed soundfonts; silence tracks without picks. Why: owner tries several soundfonts; defaults must not choose.
+- Remember picks per staff position regardless of instrument, plus separate metronome and chord track slots, in `~/mslite`; apply where scores save none. Why: owner sets sounds once; every later song, including new scores, opens with them.
+- Prefer score-saved picks over remembered picks; silence positions without remembered picks. Why: owner chooses every sound; nothing is guessed.
+- Treat engine-applied remembered picks, saved sounds absent from installed soundfonts, output and aux settings during track addition as non-edits. Why: opening scores must never prompt saving on close; remembered sounds apply to every song.
+- Silence through silent synthesizer instead of failed lookup. Why: unpicked tracks retain mixer rows without errors or asserts.
+- Route picks absent from installed soundfonts straight to silent synthesizer; carry no default or fallback lookup. Why: defaults choose for owner; unbundled defaults add failed lookups and error lines.
+- Apply resource policy below and strip debug symbols. Why: owner adds soundfonts; omitted resources serve no retained feature.
+
+| State | Resources |
+| --- | --- |
+| Omit | Soundfont, translations, plugins folder, test-automation scripts, alternate text fonts |
+| Omit | Braille tables, score templates, wallpapers, built-in extensions |
+| Keep | Leland, Leland Text, Edwin, FreeSerif, FreeSans, tablature and figured-bass fonts; scores print with them |
 
 ## NEVER
-- Never switch off a module while any QML still imports it. Cost: the app runs with no window and every build-time check passes.
-- Never switch off an export format the pipeline asks for. Cost: the pipeline stops at its first song, after the release already shipped.
+- Never disable modules still imported by QML. Cost: app opens no window while build checks pass.
+- Never disable pipeline-requested export formats. Cost: pipeline stops at first song after release ships.
 
 ## Pitfall
-- A switched-off braille module broke the score view's QML (`module "MuseScore.Braille" is not installed`) while the build, the command line and the pipeline all passed; only the window check sees this class.
-- The lean build first dropped MIDI export, which only the pipeline's chord-playback check uses; the export check exists for this class.
+- Check window loading for missing QML modules, including `module "MuseScore.Braille" is not installed`.
+- Detect broken score views through window check even when build, command line and pipeline pass.
+- Check MIDI export for pipeline chord playback, its only pipeline use.
 
 ## Pairs with
-- `patches.md` — the `debloat` patch carries all of this.
-- `release.md` — the gates that hold these decisions.
+- Read `patches.md` for `debloat`, which carries these changes.
+- Read `release.md` for gates enforcing these decisions.
