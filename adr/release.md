@@ -34,7 +34,7 @@ Owns MuseScoreLite's build location, gates, signing and publishing.
 - Require second Mac's `mslite` clone at releasing commit; refuse any other commit. Why: checks must match release.
 
 #### Codex lanes on the build tree
-- Inline hazards below into every lane brief editing `mscore-release`. Why: lanes read only prompts; each omitted hazard costs a full compile round.
+- Inline hazards below into every lane brief editing the fork's source (`mslite/.build/source`). Why: lanes read only prompts; each omitted hazard costs a full compile round.
 
 | Hazard | Required instruction |
 | --- | --- |
