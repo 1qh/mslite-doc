@@ -6,10 +6,17 @@ Owns MuseScoreLite's build location, gates, signing and publishing.
 #### Where it is built
 - Build upstream's current release branch head using upstream's macOS Qt version from `buildscripts/ci/macos/install_qt.sh`. Why: branch includes shipped code and untagged fixes; QML compiler output requires matching Qt.
 - Select `<major>.<minor>` branch from upstream's newest release tag. Why: rebasing spans few commits.
-- Check branch head daily on development Mac; release each move; switch branches when upstream tags next branch's first release. Why: frequent small rebases keep patches applying and app current.
+- Check branch head at login and every 15 minutes on development Mac; release each move; switch branches when upstream tags next branch's first release. Why: frequent small rebases keep the fork's commits applying and app current.
 - Compile Apple Silicon only on development Mac or owner's second Mac using `release.sh` build-only mode. Why: compile dominates work; no hosted builder costs anything.
 - Fetch compiled app to development Mac; sign, notarize, package and publish there only. Why: signing identity and API key stay on 1 Mac.
-- Clone afresh only when patches differ from build tree's copies; otherwise compile incrementally. Why: full compile costs most of an hour; changed patches make tree stale.
+- Compile incrementally in 1 persistent checkout of the fork's `lite` branch. Why: full compile costs most of an hour; a rebase touches only changed files.
+
+#### Source of truth
+- Keep every MuseScoreLite change as commits on the fork's `lite` branch, 1 or a few per feature: debloat, piano playback, flat picker, serve, packaging. Why: per-feature history serves blame and bisect; code tools read real source.
+- Rebase `lite` onto each new head of upstream's release branch with `rerere` enabled and its cache kept in the persistent checkout. Why: 3-way merges resolve most upstream moves; a resolved conflict is never resolved twice.
+- Mark a rebase conflict `FAILED` and publish nothing; resolve it as an edit to the feature's commit. Why: unattended releases never ship half-merged trees.
+- Remove modules through upstream's own CMake options wherever they exist; keep as commits only removals no option reaches. Why: build flags never conflict; deleted files conflict with every upstream edit.
+- Export each feature as a `.patch` with `git format-patch` per release for review only. Why: patches read well; editing diffs loses merges.
 - Set every changed or retained lean module option and derived option, including QML, explicitly ON or OFF each build. Why: CMake retains cached values when options disappear.
 - Point app library search to packaging Mac's Qt and dependencies; re-sign before checks. Why: compile paths are baked in; edited binaries have invalid signatures.
 
@@ -49,7 +56,7 @@ Owns MuseScoreLite's build location, gates, signing and publishing.
 #### Signing and publishing
 - Read owner's Developer ID Application certificate and App Store Connect API key from owner's secrets folder; sign, notarize, then staple ticket. Why: notarized, stapled app opens on all owner's Macs offline.
 - Publish only GitHub Release of `1qh/MuseScore`; name, tag and file it by upstream commit's short hash (`MuseScoreLite-<hash>.dmg`). Why: newest upstream commit defines whole version; only 1 download is needed.
-- Delete every older release and tag; force-push generated tree to fork's `main`. Why: fork tracks newest upstream commit.
+- Delete every older release and tag; force-push the rebased `lite` branch. Why: fork tracks newest upstream commit.
 - Copy installed sound picks into each pipeline domain through `pipeline-copy.sh`, which writes `playback.mixer.rememberedTrackInputs`. Why: bundle identifiers isolate preferences; missing picks yield silent practice video despite exit 0.
 - Publish nothing on patch or gate failure; notify with failing step. Why: unattended releases must never ship half-patched apps.
 
