@@ -4,9 +4,9 @@ Owns commands turning `mslite` patches into published MuseScoreLite for upstream
 
 ## Steps
 1. Compile on compile Mac with `mslite` beside build tree: `MSCORE_BUILD_ONLY=1 sh mslite/release.sh`.
-2. Package on development Mac: `MSCORE_PACKAGE_ONLY=1 MSCORE_APP_FROM=<compile Mac>:mscore-release/applebuild/mscore.app MSCORE_SECRETS=<secrets folder> MSCORE_CHECK_SCORE=<any .mscz> sh mslite/release.sh`.
+2. Package on development Mac: `MSCORE_PACKAGE_ONLY=1 MSCORE_APP_FROM=<compile Mac>:muse/mslite/.build/source/applebuild/mscore.app MSCORE_SECRETS=<secrets folder> MSCORE_CHECK_SCORE=<any .mscz> sh mslite/release.sh`.
 3. Compile and publish on 1 Mac: `MSCORE_SECRETS=<secrets folder> MSCORE_CHECK_SCORE=<any .mscz> sh mslite/release.sh`.
-4. Install daily check once per Mac: `sh mslite/schedule.sh <secrets folder> <any .mscz>`.
+4. Install release check once per Mac: `sh mslite/schedule.sh <secrets folder> <any .mscz>`.
 5. Install released disk image into Applications; create pipeline copy with own bundle identifier: `sh mslite/pipeline-copy.sh <installed .app> <pipeline .app>`.
 6. Package without publishing by adding `MSCORE_SKIP_PUBLISH=1` to step 2; find disk image in build tree's `applebuild` folder.
 7. Move checks off releasing screen by adding `MSCORE_CHECK_HOST=<second Mac>` and `MSCORE_CHECK_REMOTE_SCORE=<the check score's path there>` to step 2 or 3.
@@ -16,7 +16,7 @@ Owns commands turning `mslite` patches into published MuseScoreLite for upstream
 | 1 | Clone and patch afresh only when patch changes; compile; refuse dead QML imports, positioner implicit-size assignments, unit-test failures outside `mslite/upstream-failing-tests.txt` |
 | 2 | Fetch app; run 4 gates on test copy: window, network, export, fresh launch; sign, notarize, staple; rerun gates; publish |
 | 2 | Replace disk image and notes when tag's release exists |
-| 4 | Install LaunchAgent `org.mslite.auto-release`; run `mslite/auto-release.sh` at 04:00; log to `~/Library/Logs/mslite-release` |
+| 4 | Install LaunchAgent `org.mslite.auto-release`; run `mslite/auto-release.sh` at login and every 15 minutes (2 network reads; builds only when upstream's release branch head has no release; launchd never overlaps runs); a head that failed is skipped until its line leaves the `FAILED` marker; 1 log per run in `~/Library/Logs/mslite-release` |
 | 4 | Release when branch head differs from commit named in current release notes; notify any failure |
 | 7 | Copy packaged app to second Mac; run every gate and feature check through `tools/remote-checks.sh` from its `mslite` clone; refuse other commits |
 | 7 | Run checks on releasing Mac when remote variables are absent |
@@ -29,7 +29,7 @@ Owns commands turning `mslite` patches into published MuseScoreLite for upstream
 
 | Command | Behaviour |
 | --- | --- |
-| `sh mslite/tools/stage-app.sh <compile Mac>:mscore-release/applebuild/mscore.app <staging folder> <Qt folder> <deps folder>` | Stage compile Mac's installed build as runnable local test copy without packaging; never use build-tree app, which lacks QML modules |
+| `sh mslite/tools/stage-app.sh <compile Mac>:muse/mslite/.build/source/applebuild/mscore.app <staging folder> <Qt folder> <deps folder>` | Stage compile Mac's installed build as runnable local test copy without packaging; never use build-tree app, which lacks QML modules |
 | `sh mslite/window-check.sh <mscore> <score>` | Print `ok` or failure |
 | `sh mslite/net-check.sh <mscore> <score>` | Print `ok` or failure |
 | `sh mslite/export-check.sh <mscore> <score>` | Print `ok` or failure |
