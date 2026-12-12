@@ -24,6 +24,7 @@ Owns MuseScoreLite's omissions, retained features and hidden surfaces: playback 
 | Sheet | Line holding playback position above next line in playback order; notation painter; High-contrast Black look; inverted score |
 | Cursor | App's own playback cursor |
 | Timing | 1 bar count-in; metronome throughout song; last frame held 2 seconds |
+| Vocal | Optional stem per `MUSE_VOCAL_MIXES` entry, mixed under the playback at its gain from the score's 1st beat; `patches.md` owns its refusals |
 
 - Encode through upstream encoder using Homebrew ffmpeg in `/opt/homebrew/lib`, resolved by version at run time; bundle none. Why: bundling only enlarges every other app use.
 - Remove disabled modules' QML imports, registrations and pages in the disabling change. Why: launch-only import resolution lets builds pass while no window opens.
