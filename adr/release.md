@@ -17,6 +17,8 @@ Owns MuseScoreLite's build location, gates, signing and publishing.
 - Mark a rebase conflict `FAILED` and publish nothing; resolve it as an edit to the feature's commit. Why: unattended releases never ship half-merged trees.
 - Remove modules through upstream's own CMake options wherever they exist; keep as commits only removals no option reaches. Why: build flags never conflict; deleted files conflict with every upstream edit.
 - Gate every line the `lite` commits change, and every file they add, with `lintmax-cpp` (C++ and QML) after each rebase and before compile; red publishes nothing. Why: our code meets the same max-strict gate as every other project; upstream's untouched lines are not ours.
+- Judge an upstream file only on the lines `lite` changes: formatters touch only those line ranges; an analyzer finding counts only on a changed line; never reformat or edit an upstream line no feature changes. Why: every edited upstream line conflicts with the next upstream edit to it.
+- Refuse a release whose footprint against the upstream base (files and changed lines) grows past the previous release's without a feature commit naming the growth. Why: gate fixes once grew the fork from 416 to 488 changed files with whole-file reformats.
 - Gate `mslite`'s own Python and shell with `lintmax-py check` on every push. Why: release scripts publish unattended.
 - Export each feature as a `.patch` with `git format-patch` per release for review only. Why: patches read well; editing diffs loses merges.
 - Set every changed or retained lean module option and derived option, including QML, explicitly ON or OFF each build. Why: CMake retains cached values when options disappear.
