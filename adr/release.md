@@ -53,7 +53,7 @@ Owns MuseScoreLite's build location, gates, signing and publishing.
 | Test mocks | Override virtual methods only |
 | QML positioners | Let Column, Row, Grid and Flow compute implicit size; never assign it |
 | QML imports | Name folders compiled by CMake lists |
-| Lane execution | Never build, run, test or commit |
+| Lane execution | Build, run, test and commit on local `lite` only as the sole lane on the build tree; never push |
 
 - Give shared dock changes in `src/framework/dockwindow` whole tree exclusively; drive every floating panel afterward. Why: all 9 panel windows traverse shared code; fixes affect all.
 
