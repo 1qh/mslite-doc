@@ -57,6 +57,10 @@ Owns MuseScoreLite's build location, gates, signing and publishing.
 
 - Give shared dock changes in `src/framework/dockwindow` whole tree exclusively; drive every floating panel afterward. Why: all 9 panel windows traverse shared code; fixes affect all.
 
+#### Disk image
+- Lay out the disk image with dmgbuild (2.0.0, its latest release within 6 months, its repository active and not archived; installed with `uv tool install dmgbuild`), writing the window layout and background without Finder. Why: the packager's Finder AppleScript times out (`-1712`) whenever Finder is busy, failing unattended releases. Rejected: `create-dmg`, which drives Finder over AppleScript too; a longer AppleScript timeout with retries, which fails whenever Finder stays busy.
+- Keep upstream's layout: HFS+, UDBZ, icon view, hidden toolbar and status bar, 120 px icons, window (0, 0, 589, 435), the app at (150, 200), the Applications link at (439, 200), the bundled background. Why: the image reads as upstream's.
+
 #### Signing and publishing
 - Read owner's Developer ID Application certificate and App Store Connect API key from owner's secrets folder; sign, notarize, then staple ticket. Why: notarized, stapled app opens on all owner's Macs offline.
 - Publish only GitHub Release of `1qh/MuseScore`; name, tag and file it by upstream commit's short hash (`MuseScoreLite-<hash>.dmg`). Why: newest upstream commit defines whole version; only 1 download is needed.
