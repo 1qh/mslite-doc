@@ -48,5 +48,5 @@ Owns commands turning `mslite` patches into published MuseScoreLite for upstream
 | `sh mslite/tools/unit-tests.sh <source tree> <test build folder> <Qt folder> <deps folder>` | Build and run patched-module tests on compile Mac |
 | `sh mslite/tools/plant.sh` | Plant defect in 1 source line; rebuild 1 target; restore source; provide test mutation control |
 | `python3 mslite/tools/palette.py` | Derive key layer colours from luminance, saturation, hue |
-| `python mslite/prove.py` and `python mslite/prove_extension.py` | Compare served renders and extension runs against fresh launches, layout for layout |
+| `python3 -m tools.prove` and `python3 -m tools.prove_extension` | Run inside `mslite` with its virtual environment active. Compare served renders and extension runs against fresh launches, layout for layout |
 | Sheet pipeline suite in `muse` with `MUSE_MSCORE` naming pipeline copy | Prove app still serves pipeline |
